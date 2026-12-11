@@ -6,6 +6,7 @@ const validator = require("./utils/validateUser");
 const bcrypt = require("bcrypt");
 const cookiesParse = require("cookie-parser");
 const jwt = require("jsonwebtoken");
+const UserAuth = require("./Middleware/userAuth");
 
 app.use(express.json());
 
@@ -37,7 +38,7 @@ app.post("/login", async (req, res) => {
 
     //* How to use JWT.
     const jwtToken = jwt.sign({ email: person.email }, "krishna31", {
-      expiresIn: 10,
+      expiresIn: "10m",
     });
 
     //* How to send cookie.
@@ -50,9 +51,9 @@ app.post("/login", async (req, res) => {
   }
 });
 
-app.get("/info", async (req, res) => {
+app.get("/info", UserAuth, async (req, res) => {
   try {
-    const payload = jwt.verify(req.cookies.token, "krishna31");
+    // const payload = jwt.verify(req.cookies.token, "krishna31");
     // console.log(req.cookies);
     const result = await User.find({});
     res.status(200).send(result);
@@ -61,18 +62,19 @@ app.get("/info", async (req, res) => {
   }
 });
 
-app.get("/profile", async (req, res) => {
+app.get("/profile", UserAuth, async (req, res) => {
   try {
     //* How to verify.
-    const payload = jwt.verify(req.cookies.token, "krishna31");
-    const profile = await User.findOne({ email: payload.email });
+    // const payload = jwt.verify(req.cookies.token, "krishna31");
+
+    const profile = await User.findOne({ email: req.email });
     res.status(200).send(profile);
   } catch (error) {
     res.status(500).send(error.message);
   }
 });
 
-app.delete("/info/:id", async (req, res) => {
+app.delete("/info/:id", UserAuth, async (req, res) => {
   try {
     await User.findByIdAndDelete(req.params.id);
     res.status(200).send("Deleted Successfully");
@@ -81,7 +83,7 @@ app.delete("/info/:id", async (req, res) => {
   }
 });
 
-app.patch("/info", async (req, res) => {
+app.patch("/info", UserAuth, async (req, res) => {
   try {
     const { _id, ...data } = req.body;
     await User.findByIdAndUpdate(_id, data, { runValidators: true });
