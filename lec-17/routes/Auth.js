@@ -36,4 +36,17 @@ authRouter.post("/login", async (req, res) => {
   }
 });
 
+authRouter.post("/logout", async (req, res) => {
+  try {
+    //* Method1:- Send a dummy token.
+    // res.cookie("token", "nsnsdicndscscaissais");
+
+    //* Method2:- Set instant expire on cookie
+    res.cookie("token", null, { expires: new Date(Date.now()) });
+    res.status(200).send("Logout Successfully");
+  } catch (error) {
+    req.status(500).send(error.message);
+  }
+});
+
 module.exports = authRouter;
